@@ -7,9 +7,11 @@
   <meta name="description" content="Dashboard de danos humanos e econômicos causados por eventos climáticos no Brasil, por estação do ano, de 2000 a 2025. Dados oficiais do Atlas Digital de Desastres no Brasil.">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="js/fundo.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
+  <div class="fundo" id="fundoTempestade" aria-hidden="true"></div>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
@@ -39,6 +41,10 @@
         <h1>Danos causados por eventos climáticos no Brasil</h1>
         <p class="subtitle">Por estação do ano · <span id="periodoLabel">2000–2025</span> · dados oficiais da Defesa Civil</p>
       </div>
+      <button type="button" class="btn-raios" id="btnRaios" aria-pressed="true" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+        <span>Tempestade animada</span>
+      </button>
     </header>
 
     <form class="filters" id="filtros" aria-label="Filtros">
@@ -167,6 +173,7 @@
           <li><strong>Recorte:</strong> <span id="metaRegistros"></span> registros de 2000 a 2025, só eventos de origem climática: estiagem e seca, incêndio florestal, ondas de calor e de frio, chuvas intensas, enxurradas, inundações, alagamentos, movimentos de massa, vendavais e ciclones, granizo e tornados. Ficam de fora subsidências e colapsos de solo (código Cobrade 1.1.3.4.0), como o afundamento em Maceió ligado à mineração.</li>
           <li><strong>Estações:</strong> trimestres meteorológicos do hemisfério sul pela data do evento: verão (dez–fev), outono (mar–mai), inverno (jun–ago) e primavera (set–nov), dentro de cada ano civil.</li>
           <li><strong>Cuidados na leitura:</strong> cada registro é um município afetado, não um evento único. Parte do aumento de registros ao longo dos anos reflete a melhora na notificação pelos municípios, não só mais desastres. "Pessoas afetadas" inclui os afetados por seca e estiagem, que dominam esse total.</li>
+          <li><strong>Grupos de evento:</strong> seguem a Cobrade (Classificação e Codificação Brasileira de Desastres): movimento de massa é geológico; chuvas intensas, vendavais, granizo, tornados e onda de frio são meteorológicos; alagamentos, enxurradas e inundações são hidrológicos; estiagem, incêndio florestal e onda de calor com baixa umidade ficam como climatológicos.</li>
           <li><strong>Tratamento:</strong> script Python (pandas) em <code>scripts/etl.py</code>: extração, limpeza, classificação por estação e agregação em JSON.</li>
         </ul>
         <p class="credit">Projeto de portfólio de Marcelo Falcão · Atualizado em <span id="metaGerado"></span></p>

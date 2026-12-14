@@ -9,15 +9,22 @@ const ESTACAO_CORES = {
   "Primavera": "#008a17",
 };
 const COR_UNICA = "#404e67";
-const RAMPA_AZUL = ["#eef5fe", "#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced",
-  "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"];
+// Mapa de calor em violeta: não se confunde com o azul do inverno. Texto escuro até o
+// índice 5 e branco do 6 em diante (contraste de pelo menos 4,5:1 nos dois casos).
+const RAMPA_CALOR = ["#f3f1fc", "#e2ddf7", "#cdc5f0", "#b5a9e7", "#9b8cdc", "#8b7bd5", "#6a56c0", "#5542a8", "#42318c", "#30226d"];
+const TEXTO_BRANCO_A_PARTIR = 6;
+// Preposição e artigo de cada estação ("no verão", "na primavera")
+const NA_ESTACAO = { "Verão": "no verão", "Outono": "no outono", "Inverno": "no inverno", "Primavera": "na primavera" };
+const ARTIGO_ESTACAO = { "Verão": "O verão", "Outono": "O outono", "Inverno": "O inverno", "Primavera": "A primavera" };
+const ORDEM_GRUPOS = ["Climatológico", "Hidrológico", "Geológico", "Meteorológico"];
 
+// [rótulo, minúsculo, artigo com preposição "de"]
 const METRICAS_LABEL = {
-  ocorrencias: ["Ocorrências", "ocorrências"],
-  mortos: ["Mortes", "mortes"],
-  desabrigados_desalojados: ["Desabrigados e desalojados", "desabrigados e desalojados"],
-  afetados: ["Pessoas afetadas", "pessoas afetadas"],
-  danos_economicos: ["Danos e prejuízos", "danos e prejuízos"],
+  ocorrencias: ["Ocorrências", "ocorrências", "das"],
+  mortos: ["Mortes", "mortes", "das"],
+  desabrigados_desalojados: ["Desabrigados e desalojados", "desabrigados e desalojados", "dos"],
+  afetados: ["Pessoas afetadas", "pessoas afetadas", "das"],
+  danos_economicos: ["Danos e prejuízos", "danos e prejuízos", "dos"],
 };
 
 const el = (id) => document.getElementById(id);
@@ -26,6 +33,7 @@ const state = { dados: null, idx: {}, charts: {} };
 /* ---------- Formatação ---------- */
 const nf = new Intl.NumberFormat("pt-BR");
 const nf1 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const nfPct = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 function compacto(v) {
   const a = Math.abs(v);
   if (a >= 1e9) return nf1.format(v / 1e9) + " bi";
@@ -36,7 +44,13 @@ function compacto(v) {
 const ehDinheiro = (m) => m === "danos_economicos";
 const fmt = (m, v) => (ehDinheiro(m) ? "R$ " + compacto(v) : compacto(v));
 const fmtCheio = (m, v) => (ehDinheiro(m) ? "R$ " + nf.format(Math.round(v)) : nf.format(Math.round(v)));
-const pct = (v) => nf1.format(v * 100) + "%";
+const pct = (v) => nfPct.format(v * 100) + "%";
+// Eixos: a mesma unidade em todos os rótulos (antes saía "8.000" ao lado de "10 mil")
+function fmtEixo(m, v) {
+  const a = Math.abs(v);
+  const t = a >= 1e9 ? nf1.format(v / 1e9) + " bi" : a >= 1e6 ? nf1.format(v / 1e6) + " mi" : a >= 1e3 ? nf1.format(v / 1e3) + " mil" : nf.format(v);
+  return ehDinheiro(m) ? "R$ " + t : t;
+}
 
 /* ---------- Dados ---------- */
 function valor(linha, metrica) {
@@ -124,7 +138,7 @@ function eixoValor(metrica) {
     beginAtZero: true,
     grid: { color: "#e7e7e7" },
     border: { display: false },
-    ticks: { callback: (v) => fmt(metrica, v), maxTicksLimit: 6 },
+    ticks: { callback: (v) => fmtEixo(metrica, v), maxTicksLimit: 6 },
   };
 }
 const eixoCategoria = { grid: { display: false }, border: { color: "#c2c2c2" } };
@@ -174,7 +188,7 @@ function renderKpis(linhas) {
     let pico = -1, picoV = -1;
     porEst.forEach((v, k) => { if (v > picoV) { picoV = v; pico = k; } });
     el(id + "Foot").textContent = total > 0
-      ? `Maior parte no ${estacoes[pico].toLowerCase()}: ${pct(picoV / total)}`
+      ? `Maior parte ${NA_ESTACAO[estacoes[pico]]}: ${pct(picoV / total)}`
       : "Sem registros no recorte";
   }
 }
@@ -240,11 +254,11 @@ function renderEstacao(linhas, f) {
       scales: { x: { ...eixoValor(f.metrica), display: false }, y: { ...eixoCategoria, border: { display: false } } },
     },
   });
-  const nome = METRICAS_LABEL[f.metrica][1];
+  const [, nome, artigo] = METRICAS_LABEL[f.metrica];
   if (total > 0) {
     const i = valores.indexOf(Math.max(...valores));
     el("leadEstacao").textContent =
-      `O ${d.estacoes[i].toLowerCase()} concentra ${pct(valores[i] / total)} das ${nome} no recorte.`;
+      `${ARTIGO_ESTACAO[d.estacoes[i]]} concentra ${pct(valores[i] / total)} ${artigo} ${nome} no recorte.`;
   } else {
     el("leadEstacao").textContent = "Sem registros no recorte selecionado.";
   }
@@ -252,9 +266,34 @@ function renderEstacao(linhas, f) {
     d.estacoes.map((e, i) => [e, fmtCheio(f.metrica, valores[i]), pct(total ? valores[i] / total : 0)]), [1, 2]);
 }
 
+// t de 0 a 1 (participação / 70%) vira um degrau da rampa
+const indiceRampa = (t) => Math.min(RAMPA_CALOR.length - 1, Math.floor(t * RAMPA_CALOR.length));
 function corDaRampa(t) {
-  const i = Math.min(RAMPA_AZUL.length - 1, Math.round(t * (RAMPA_AZUL.length - 1)));
-  return { fundo: RAMPA_AZUL[i], texto: i >= 8 ? "#ffffff" : "#191919" };
+  const i = indiceRampa(t);
+  return { fundo: RAMPA_CALOR[i], texto: i >= TEXTO_BRANCO_A_PARTIR ? "#ffffff" : "#191919" };
+}
+
+function legendaCalor() {
+  const leg = document.createElement("div");
+  leg.className = "heat-legend";
+  leg.setAttribute("aria-hidden", "true");
+  const rot = document.createElement("span");
+  rot.textContent = "Participação na linha:";
+  leg.appendChild(rot);
+  const passos = document.createElement("span");
+  passos.className = "heat-steps";
+  RAMPA_CALOR.forEach((c, i) => {
+    const b = document.createElement("i");
+    b.style.background = c;
+    b.title = `${nf.format(i * 7)}% a ${i === RAMPA_CALOR.length - 1 ? "100" : nf.format((i + 1) * 7)}%`;
+    passos.appendChild(b);
+  });
+  const ini = document.createElement("small");
+  ini.textContent = "0%";
+  const fim = document.createElement("small");
+  fim.textContent = "70% ou mais";
+  leg.append(ini, passos, fim);
+  return leg;
 }
 
 function renderHeatmap(f) {
@@ -296,7 +335,9 @@ function renderHeatmap(f) {
   const tb = t.createTBody();
   const tip = el("heatTip");
   let grupoAtual = null;
-  const ordem = d.tipos.map((_, i) => i).filter((i) => porTipo.has(i));
+  // agrupa pela ordem dos grupos (os índices dos tipos seguem a ordem alfabética do ETL)
+  const ordem = d.tipos.map((_, i) => i).filter((i) => porTipo.has(i))
+    .sort((a, b) => ORDEM_GRUPOS.indexOf(d.grupo_do_tipo[d.tipos[a]]) - ORDEM_GRUPOS.indexOf(d.grupo_do_tipo[d.tipos[b]]) || a - b);
   for (const ti of ordem) {
     const grupo = d.grupo_do_tipo[d.tipos[ti]];
     if (grupo !== grupoAtual) {
@@ -327,7 +368,7 @@ function renderHeatmap(f) {
         tip.replaceChildren();
         const s = document.createElement("strong");
         s.textContent = `${pct(share)} · ${nf.format(v)} ocorrências`;
-        tip.append(s, `${d.tipos[ti]} no ${d.estacoes[ei].toLowerCase()}`);
+        tip.append(s, `${d.tipos[ti]} ${NA_ESTACAO[d.estacoes[ei]]}`);
         tip.hidden = false;
         tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + "px";
         tip.style.top = y + 14 + "px";
@@ -341,7 +382,7 @@ function renderHeatmap(f) {
     tdT.className = "total";
     tdT.textContent = nf.format(total);
   }
-  wrap.replaceChildren(t);
+  wrap.replaceChildren(legendaCalor(), t);
 }
 
 function renderRegiao(linhas, f) {
@@ -451,7 +492,8 @@ function montarFiltros() {
   preencherUfs();
 
   const tipoSel = el("fTipo");
-  const grupos = [...new Set(d.tipos.map((t) => d.grupo_do_tipo[t]))];
+  const grupos = [...new Set(d.tipos.map((t) => d.grupo_do_tipo[t]))]
+    .sort((a, b) => ORDEM_GRUPOS.indexOf(a) - ORDEM_GRUPOS.indexOf(b));
   for (const g of grupos) {
     const og = document.createElement("optgroup");
     og.label = g;
@@ -540,6 +582,14 @@ async function iniciar() {
     return;
   }
   state.dados.metricas.forEach((m, i) => { state.idx[m] = 4 + i; });
+  if (typeof Chart === "undefined") {
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = "Não foi possível carregar a biblioteca de gráficos (Chart.js). Verifique a conexão e recarregue a página.";
+    el("conteudo").replaceChildren(p);
+    document.body.classList.remove("loading");
+    return;
+  }
   configurarChartJs();
   montarFiltros();
   montarInterface();

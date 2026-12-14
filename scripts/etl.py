@@ -35,18 +35,19 @@ SOURCE_URL = (
 
 ANO_INICIO, ANO_FIM = 2000, 2025  # 26 anos
 
-# Tipologias de origem climática (meteorológica, hidrológica e climatológica).
+# Tipologias de origem climática, agrupadas como na Cobrade (Classificação e Codificação
+# Brasileira de Desastres): 1.1 geológico, 1.2 hidrológico, 1.3 meteorológico, 1.4 climatológico.
 # Ficam de fora: doenças infecciosas, erosão, rompimento de barragens e "Outros".
 TIPOLOGIAS = {
     "Estiagem e Seca": "Climatológico",
     "Incêndio Florestal": "Climatológico",
     "Onda de Calor e Baixa Umidade": "Climatológico",
-    "Onda de Frio": "Climatológico",
-    "Chuvas Intensas": "Hidrológico",
+    "Onda de Frio": "Meteorológico",  # Cobrade 1.3.3.2
+    "Chuvas Intensas": "Meteorológico",  # Cobrade 1.3.2.1.4
     "Enxurradas": "Hidrológico",
     "Inundações": "Hidrológico",
     "Alagamentos": "Hidrológico",
-    "Movimento de Massa": "Hidrológico",
+    "Movimento de Massa": "Geológico",  # Cobrade 1.1.3 (deslizamentos disparados pela chuva)
     "Vendavais e Ciclones": "Meteorológico",
     "Granizo": "Meteorológico",
     "Tornado": "Meteorológico",
