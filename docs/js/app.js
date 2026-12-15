@@ -5,7 +5,7 @@
 const ESTACAO_CORES = {
   "Verão": "#ec4647",
   "Outono": "#f2a600",
-  "Inverno": "#257de0",
+  "Inverno": "#1f6fcf",
   "Primavera": "#008a17",
 };
 const COR_UNICA = "#404e67";
@@ -96,7 +96,7 @@ function somaPor(linhas, chave, metrica) {
 
 /* ---------- Gráficos (Chart.js) ---------- */
 function configurarChartJs() {
-  Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  Chart.defaults.font.family = '"Public Sans", "Segoe UI", sans-serif';
   Chart.defaults.font.size = 12;
   Chart.defaults.color = "#666666";
   Chart.defaults.borderColor = "#e7e7e7";
@@ -117,7 +117,7 @@ const rotuloNaPonta = {
     const { ctx } = chart;
     const horizontal = chart.options.indexAxis === "y";
     ctx.save();
-    ctx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.font = '600 12px "Public Sans", "Segoe UI", sans-serif';
     ctx.fillStyle = "#191919";
     chart.getDatasetMeta(0).data.forEach((bar, i) => {
       const texto = opts.formato(chart.data.datasets[0].data[i]);

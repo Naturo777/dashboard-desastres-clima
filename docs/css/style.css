@@ -16,11 +16,11 @@
   /* Estações (paleta validada para daltonismo) */
   --verao: #ec4647;
   --outono: #f2a600;
-  --inverno: #257de0;
+  --inverno: #1f6fcf;
   --primavera: #008a17;
 
   --radius: 6px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Public Sans", "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -179,12 +179,8 @@ main { padding: 24px 28px 40px; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   overflow: hidden;
 }
-.kpi::before {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, #7f9cff, #d6e2ff, #7f9cff);
-}
 .kpi-label { margin: 0; font-size: 14px; color: rgba(225, 233, 255, 0.85); }
-.kpi-value { margin: 6px 0 14px; font-size: 30px; font-weight: 600; }
+.kpi-value { margin: 6px 0 14px; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .kpi-foot {
   margin: 0 -22px;
   padding: 10px 22px;
